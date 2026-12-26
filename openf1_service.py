@@ -111,7 +111,7 @@ def get_meeting_sessions(meeting_key: int):
     with urlopen(url, timeout=30) as response:
         return json.load(response)
 
-def get_calender(year: int):
+def get_calendar(year: int):
     params = urlencode({"year": year})
     url = f"https://api.openf1.org/v1/meetings?{params}"
 
@@ -128,5 +128,23 @@ def get_calender(year: int):
         for meeting in meetings
         if not meeting.get("is cancelled", False)
 
+    ]
+
+def get_meeting_sessions(meeting_key:int):
+    params = urlencode({"meeting_key": meeting_key})
+    url = f"https://api.openf1.org/v1/sessions?{params}"
+
+    with urlopen(url, timeout=30) as response:
+        return json.load(response)
+
+    return [
+        {
+            "session_key": session["session_key"],
+            "session_name": session["session_name"],
+            "session_type": session["session_type"],
+            "date_start": session["date_start"],
+            "date_end": session["date_end"]
+        }
+        for session in sessions
     ]
 
