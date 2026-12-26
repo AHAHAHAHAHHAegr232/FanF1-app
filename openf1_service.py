@@ -3,6 +3,7 @@ from urllib.request import urlopen
 from urllib.parse import urlencode
 from urllib.error import HTTPError
 from datetime import datetime, timedelta
+from functools import lru_cache
 
 def get_races(year: int):
     params = urlencode({"year": year, "session_name": "Race"})
@@ -37,6 +38,7 @@ def get_laps(session_key: int, driver_number: int):
     with urlopen(url, timeout=30) as response:
         return json.load(response)
 
+@lru_cache(maxsize=48)
 def get_telemetry(session_key: int, driver_number: int, lap_number: int):
     laps = get_laps(session_key, driver_number)
 
