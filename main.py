@@ -1,4 +1,4 @@
-from openf1_service import get_races, get_drivers, get_laps, get_telemetry, format_telemetry, add_distance
+from openf1_service import get_races, get_drivers, get_laps, get_telemetry, format_telemetry, add_distance, get_meeting_sessions, get_calender
 from fastapi import FastAPI, HTTPException
 
 app = FastAPI()
@@ -55,3 +55,11 @@ def compare(
             "samples": add_distance(format_telemetry(data_b))
         }
     }
+
+@app.get("/meetings/{meeting_key}/sessions")
+def meeting_sessions(meeting_key: int):
+    return get_meeting_sessions(meeting_key)
+
+@app.get("/calender/{year}")
+def calender(year: int):
+    return get_calender(year)

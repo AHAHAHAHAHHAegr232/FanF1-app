@@ -103,3 +103,30 @@ def add_distance(samples):
         sample["distance_m"] = round(distance, 2)
 
     return samples
+
+def get_meeting_sessions(meeting_key: int):
+    params = urlencode({"meeting_key": meeting_key})
+    url = f"https://api.openf1.org/v1/sessions?{params}"
+
+    with urlopen(url, timeout=30) as response:
+        return json.load(response)
+
+def get_calender(year: int):
+    params = urlencode({"year": year})
+    url = f"https://api.openf1.org/v1/meetings?{params}"
+
+    with urlopen(url,timeout=30) as response:
+        meetings = json.load(response)
+
+    return [
+        {
+            "meeting_key": meeting["meeting_key"],
+            "meeting_name": meeting["meeting_name"],
+            "country_name": meeting["country_name"],
+            "date_start": meeting["date_start"]
+        }
+        for meeting in meetings
+        if not meeting.get("is cancelled", False)
+
+    ]
+
