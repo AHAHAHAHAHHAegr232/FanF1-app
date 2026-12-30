@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'widgets/dashboard_card.dart';
+import 'theme/team_colors.dart';
+import 'screens/onboarding_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -11,6 +13,7 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
+    final palette = teamColors["Mclaren"]!;
     return MaterialApp(
       title: 'FanF1',
       theme: ThemeData(
@@ -30,10 +33,11 @@ class MyApp extends StatelessWidget {
         // This works for code too, not just values: Most code changes can be
         // tested with just a hot reload.
         colorScheme: .fromSeed(
-          seedColor: const Color.fromARGB(255, 11, 30, 202),
+          brightness: Brightness.dark,
+          seedColor: palette.primary,
         ),
       ),
-      home: const MyHomePage(title: 'FanF1 Dashboard'),
+      home: const OnboardingScreen(),
     );
   }
 }

@@ -1,85 +1,133 @@
-import 'package:flutter/material.dart'; 
+import 'package:flutter/material.dart';
 
-class OnboardingScreen extends StatefulWidget{
-  const OnboardingScreen ({super.key});
-
+class OnboardingScreen extends StatefulWidget {
+  const OnboardingScreen({super.key});
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
- 
 }
-class _OnboardingScreenState extends State<OnboardingScreen>{
 
-  String selectedTeam = "Mclaren";
+class _OnboardingScreenState extends State<OnboardingScreen> {
+  String selectedTeam = "McLaren";
   String selectedDriver = "Lando Norris";
+  String selectedAppearance = "Dark";
+  String selectedAccent = "Team Default";
+  String selectedPreset = "Motorsport";
 
   final Map<String, List<String>> teamDrivers = {
-    "Mclaren": ["Lando Norris", "Oscar Piastri"],
+    "McLaren": ["Lando Norris", "Oscar Piastri"],
     "Ferrari": ["Charles Leclerc", "Lewis Hamilton"],
     "Mercedes": ["Kimi Antonelli", "George Russell"],
     "Williams": ["Alex Albon", "Carlos Sainz"],
+    "Red Bull": ["Max Verstappen", "Isack Hadjar"],
+    "Racing Bulls": ["Liam Lawson", "Arvid Lindblad"],
+    "Alpine": ["Pierre Gasly", "Franco Colapinto"],
+    "Haas": ["Oliver Bearman", "Rafael Câmara"],
+    "Audi": ["Nico Hülkenberg", "Gabriel Bortoleto"],
+    "Aston Martin": ["Fernando Alonso", "Lance Stroll"],
+    "Cadillac": ["Sergio Pérez", "Valtteri Bottas"],
   };
-  
+
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
-
-      appBar: AppBar(
-
-        title: Text("FanF1 Setup"),
-      ),
-    body: Column(children: [
-      Text("Welcome To FanF1"),
-      Text("Personalize your Dashboard"),
-      DropdownButton<String>(
-        items: [
-          const DropdownMenuItem(
-            value: "Mclaren",
-            child: Text("Mclaren"),
+      appBar: AppBar(title: Text("FanF1 Setup")),
+      body: Column(
+        children: [
+          Text("Welcome To FanF1"),
+          Text("Personalize your Dashboard"),
+          DropdownButton<String>(
+            items: teamDrivers.keys.map((team) {
+              return DropdownMenuItem<String>(value: team, child: Text(team));
+            }).toList(),
+            onChanged: (value) {
+              if (value != null) {
+                setState(() {
+                  selectedTeam = value;
+                  selectedDriver = teamDrivers[value]!.first;
+                });
+              }
+            },
+            value: selectedTeam,
           ),
-          const DropdownMenuItem(
-            value: "Ferrari",
-            child: Text("ferrari"),
+          DropdownButton<String>(
+            value: selectedDriver,
+            items: teamDrivers[selectedTeam]!.map((driver) {
+              return DropdownMenuItem<String>(
+                value: driver,
+                child: Text(driver),
+              );
+            }).toList(),
+            onChanged: (value) {
+              if (value != null) {
+                setState(() {
+                  selectedDriver = value;
+                });
+              }
+            },
           ),
-          const DropdownMenuItem(
-            value: "Mercedes",
-            child: Text("Mercedes"),
+          DropdownButton<String>(
+            value: selectedAppearance,
+            items: ["Dark", "Light", "System"].map((appearance) {
+              return DropdownMenuItem<String>(
+                value: appearance,
+                child: Text(appearance),
+              );
+            }).toList(),
+            onChanged: (value) {
+              if (value != null) {
+                setState(() {
+                  selectedAppearance = value;
+                });
+              }
+            },
           ),
-          const DropdownMenuItem(
-            value: "Williams",
-            child: Text("Williams")
+          DropdownButton<String>(
+            value: selectedAccent,
+            items: ["Team Default", "Red", "Blue", "Green", "Purple"].map((
+              colour,
+            ) {
+              return DropdownMenuItem<String>(
+                value: colour,
+                child: Text(colour),
+              );
+            }).toList(),
+            onChanged: (value) {
+              if (value != null) {
+                setState(() {
+                  selectedAccent = value;
+                });
+              }
+            },
+          ),
+          DropdownButton<String>(
+            value: selectedPreset,
+            items: ["Motorsport", "Minimal", "Data-Heavy"].map((preset) {
+              return DropdownMenuItem<String>(
+                value: preset,
+                child: Text(preset),
+              );
+            }).toList(),
+            onChanged: (value) {
+              if (value != null) {
+                setState(() {
+                  selectedPreset = value;
+                });
+              }
+            },
+          ),
+          ElevatedButton(
+            child: const Text("Create Dashboard"),
+            onPressed: () {
+              debugPrint("Team: $selectedTeam");
+              debugPrint("Driver: $selectedDriver");
+              debugPrint("Appearance: $selectedAppearance");
+              debugPrint("Accent: $selectedAccent");
+              debugPrint("Preset:$selectedPreset");
+            },
           ),
         ],
-        onChanged: (value) {
-          if (value != null) {
-            setState(() {
-              selectedTeam = value;
-              selectedDriver = teamDrivers[value]!.first;
-            });
-          }
-        },
-        value: selectedTeam,
-        ),
-      Text("Personalize your Dashboard"),
-    DropdownButton<String>(
-        value: selectedDriver,
-        items: teamDrivers[selectedTeam]!.map((driver) {
-          return DropdownMenuItem<String>(
-            value: driver,
-            child: Text(driver),
-          );
-        }).toList(),
-        onChanged: (value) {
-          if (value != null) {
-            setState(() {
-              selectedDriver = value;
-            });
-          }
-        },
-    ),
-    ],
-    ),
-  );
-  }}
-  
+      ),
+    );
+  }
+}
