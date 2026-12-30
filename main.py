@@ -1,8 +1,23 @@
 from openf1_service import get_races, get_drivers, get_laps, get_telemetry, format_telemetry, add_distance, get_meeting_sessions, get_calendar
 from fastapi import FastAPI, HTTPException
+from urllib.error import HTTPError, URLError
+from dashboard_models import DashboardPreferences
+from dashboard_store import load_dashboard, save_dashboard
+
+def fetch_with_errors(function, *args):
+    try:
+        return function(*args)
+
+    except HTTPError as error:
+        if error.code == 404:
+            raise HTTPException(404, "Data not found") from error
+
+        raise HTTPException(502, "OpenF1 API gave an error") from error
+
+    except (URLError, TimeoutError) as error:
+        raise HTTPException(503, "OpenF1 is not reachable") from error
 
 app = FastAPI()
-
 
 @app.get("/health")
 def health():
@@ -14,15 +29,15 @@ def races(year: int):
 
 @app.get("/sessions/{session_key}/drivers")
 def drivers(session_key: int):
-    return get_drivers(session_key)
+    return fetch_with_errors(get_drivers, session_key)
 
 @app.get("/sessions/{session_key}/laps")
 def laps(session_key: int, driver_number: int):
-    return get_laps(session_key, driver_number)
+    return fetch_with_errors(get_laps, session_key, driver_number)
 
 @app.get("/sessions/{session_key}/drivers/{driver_number}/laps/{lap_number}/telemetry")
 def telemetry(session_key: int, driver_number: int, lap_number: int):
-    data = get_telemetry(session_key, driver_number, lap_number)
+    data = fetch_with_errors(get_telemetry, session_key, driver_number, lap_number)
 
     if data is None:
         raise HTTPException(status_code=404, detail="Lap data not found")
@@ -58,8 +73,17 @@ def compare(
 
 @app.get("/meetings/{meeting_key}/sessions")
 def meeting_sessions(meeting_key: int):
-    return get_meeting_sessions(meeting_key)
+    return fetch_with_errors(get_meeting_sessions, meeting_key)
 
 @app.get("/calendar/{year}")
 def calendar(year: int):
-    return get_calendar(year)
+    return fetch_with_errors(get_calendar, year)
+
+@app.get("/dashboard")
+def get_dashboard():
+    return load_dashboard
+
+@app.put("/dashboard")
+def update_dashboard(preferences: DashboardPreferences):
+    return save_dashboard(preferences)
+
