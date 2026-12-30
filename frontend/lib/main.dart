@@ -75,12 +75,16 @@ class _MyHomePageState extends State<MyHomePage> {
         // the App.build method, and use it to set our appbar title.
         title: Text(widget.title),
       ),
-      body: Column(
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-            const DashboardCard(title: "Favourite Driver"),
-            const DashboardCard(title: "Next Race"), 
+            const DashboardCard(title: "Favourite Driver", subtitle: "Max Verstappen",),
+            const DashboardCard(title: "Next Race", subtitle: "British Grand Prix"), 
         ],
       ),
+    ),
       floatingActionButton: FloatingActionButton(
         onPressed: null,
         tooltip: 'Increment',
