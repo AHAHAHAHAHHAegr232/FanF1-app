@@ -3,6 +3,7 @@ from fastapi import FastAPI, HTTPException
 from urllib.error import HTTPError, URLError
 from dashboard_models import DashboardPreferences
 from dashboard_store import load_dashboard, save_dashboard
+from news_services import get_news
 
 def fetch_with_errors(function, *args):
     try:
@@ -86,4 +87,8 @@ def get_dashboard():
 @app.put("/dashboard")
 def update_dashboard(preferences: DashboardPreferences):
     return save_dashboard(preferences)
+
+@app.get("/news")
+def news():
+    return get_news()
 
