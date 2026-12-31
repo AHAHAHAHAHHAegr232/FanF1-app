@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class OnboardingScreen extends StatefulWidget {
   final ValueChanged<String> onTeamSelected;
   final ValueChanged<String> onAppearanceSelected;
   final ValueChanged<String> onAccentSelected;
+  final VoidCallback onSetupComplete;
 
   const OnboardingScreen({
     super.key, 
     required this.onTeamSelected, 
     required this.onAppearanceSelected,
     required this.onAccentSelected,
+    required this.onSetupComplete
     });
 
   @override
@@ -127,10 +130,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           ElevatedButton(
             child: const Text("Create Dashboard"),
-            onPressed: () {
+            onPressed: () async {
+              final prefs = await SharedPreferences.getInstance();
+
+              await prefs.setString("selectedTeam", selectedTeam);
+              await prefs.setString("selectedDriver", selectedDriver);
+              await prefs.setString("selectedAppearance", selectedAppearance);
+              await prefs.setString("selectedAccent", selectedAccent);
+              await prefs.setString("SelectedPreset", selectedPreset);
+
+              await prefs.setBool("SetupComplete", true);
+
+              if (!mounted) return;
+
               widget.onTeamSelected(selectedTeam);
               widget.onAppearanceSelected(selectedAppearance);
               widget.onAccentSelected(selectedAccent);
+              widget.onSetupComplete();
               debugPrint("Team: $selectedTeam");
               debugPrint("Driver: $selectedDriver");
               debugPrint("Appearance: $selectedAppearance");
