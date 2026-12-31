@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'widgets/dashboard_card.dart';
 import 'theme/team_colors.dart';
 import 'screens/onboarding_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   runApp(const MyApp());
@@ -19,11 +20,33 @@ class _MyAppState extends State<MyApp> {
   String selectedTeam = "McLaren";
   String selectedAppearance = "Dark";
   String selectedAccent = "Team Default";
+  bool setupComplete = false;
 
-  // This widget is the root of your application.
+Future<void> loadPreferences() async {
+  final prefs = await SharedPreferences.getInstance();
+  final savedTeam = prefs.getString("selectedTeam");
+  
+  if (!mounted) return;
+
+  setState(() {
+    selectedTeam = teamColors.containsKey(savedTeam)
+        ? savedTeam!
+        : "McLaren";
+    selectedAppearance = prefs.getString("selectedAppearance") ?? "Dark";
+    selectedAccent = prefs.getString("selectedAccent") ?? "Team Default";
+    setupComplete = prefs.getBool("setupComplete") ?? false;
+  });
+}
+ 
+  @override
+  void initState() {
+    super.initState();
+    loadPreferences();
+  }
+  
   @override
   Widget build(BuildContext context) {
-    final palette = teamColors[selectedTeam]!;
+    final palette = teamColors[selectedTeam] ?? teamColors["Mclaren"]!;
     final accentColor = switch (selectedAccent) {
       "Red" => Colors.red,
       "Blue" => Colors.blue,
@@ -54,8 +77,10 @@ class _MyAppState extends State<MyApp> {
           brightness: Brightness.dark,
         ),
       ),
-      home: OnboardingScreen(
-        onTeamSelected: (team) {
+      home: setupComplete
+          ? const MyHomePage(title: 'FanF1 Dashboard')
+          : OnboardingScreen(
+              onTeamSelected: (team) {
           setState(() {
             selectedTeam = team;
           });
@@ -70,8 +95,13 @@ class _MyAppState extends State<MyApp> {
             selectedAccent = accent;
           });
         },
+        onSetupComplete: () {
+          setState(() {
+            setupComplete = true;
+          });
+        },
       ),
-    );
+      );
   }
 }
 
