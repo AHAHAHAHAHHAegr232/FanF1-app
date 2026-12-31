@@ -1,7 +1,16 @@
 import 'package:flutter/material.dart';
 
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key});
+  final ValueChanged<String> onTeamSelected;
+  final ValueChanged<String> onAppearanceSelected;
+  final ValueChanged<String> onAccentSelected;
+
+  const OnboardingScreen({
+    super.key, 
+    required this.onTeamSelected, 
+    required this.onAppearanceSelected,
+    required this.onAccentSelected,
+    });
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -17,9 +26,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final Map<String, List<String>> teamDrivers = {
     "McLaren": ["Lando Norris", "Oscar Piastri"],
     "Ferrari": ["Charles Leclerc", "Lewis Hamilton"],
-    "Mercedes": ["Kimi Antonelli", "George Russell"],
+    "Mercedes AMG": ["Kimi Antonelli", "George Russell"],
     "Williams": ["Alex Albon", "Carlos Sainz"],
-    "Red Bull": ["Max Verstappen", "Isack Hadjar"],
+    "Red Bull Racing": ["Max Verstappen", "Isack Hadjar"],
     "Racing Bulls": ["Liam Lawson", "Arvid Lindblad"],
     "Alpine": ["Pierre Gasly", "Franco Colapinto"],
     "Haas": ["Oliver Bearman", "Rafael Câmara"],
@@ -119,6 +128,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ElevatedButton(
             child: const Text("Create Dashboard"),
             onPressed: () {
+              widget.onTeamSelected(selectedTeam);
+              widget.onAppearanceSelected(selectedAppearance);
+              widget.onAccentSelected(selectedAccent);
               debugPrint("Team: $selectedTeam");
               debugPrint("Driver: $selectedDriver");
               debugPrint("Appearance: $selectedAppearance");
