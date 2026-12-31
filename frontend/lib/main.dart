@@ -18,8 +18,10 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   String selectedTeam = "McLaren";
+  String selectedDriver = "Lando Norris";
   String selectedAppearance = "Dark";
   String selectedAccent = "Team Default";
+  String selectedPreset = "Motorsport";
   bool setupComplete = false;
 
 Future<void> loadPreferences() async {
@@ -32,8 +34,10 @@ Future<void> loadPreferences() async {
     selectedTeam = teamColors.containsKey(savedTeam)
         ? savedTeam!
         : "McLaren";
+    selectedDriver = prefs.getString("selectedDriver") ?? "Lando Norris";
     selectedAppearance = prefs.getString("selectedAppearance") ?? "Dark";
     selectedAccent = prefs.getString("selectedAccent") ?? "Team Default";
+    selectedPreset = prefs.getString("selectedPreset") ?? "Motorsport";
     setupComplete = prefs.getBool("setupComplete") ?? false;
   });
 }
@@ -46,7 +50,7 @@ Future<void> loadPreferences() async {
   
   @override
   Widget build(BuildContext context) {
-    final palette = teamColors[selectedTeam] ?? teamColors["Mclaren"]!;
+    final palette = teamColors[selectedTeam] ?? teamColors["McLaren"]!;
     final accentColor = switch (selectedAccent) {
       "Red" => Colors.red,
       "Blue" => Colors.blue,
@@ -78,11 +82,20 @@ Future<void> loadPreferences() async {
         ),
       ),
       home: setupComplete
-          ? const MyHomePage(title: 'FanF1 Dashboard')
+          ? MyHomePage(
+            title: 'FanF1 Dashboard',
+            favoriteDriver: selectedDriver,
+            preset: selectedPreset,
+            )
           : OnboardingScreen(
               onTeamSelected: (team) {
           setState(() {
             selectedTeam = team;
+          });
+        },
+        onDriverSelected: (driver) {
+          setState(() {
+            selectedDriver = driver;
           });
         },
         onAppearanceSelected: (appearance) {
@@ -100,15 +113,27 @@ Future<void> loadPreferences() async {
             setupComplete = true;
           });
         },
+        onPresetSelected: (preset) {
+          setState(() {
+            selectedPreset = preset;
+          });
+        }
       ),
       );
   }
 }
 
 class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
+  const MyHomePage({
+    super.key,
+    required this.title,
+    required this.favoriteDriver,
+    required this.preset
+    });
 
   final String title;
+  final String favoriteDriver;
+  final String preset;
 
   @override
   State<MyHomePage> createState() => _MyHomePageState();
@@ -128,10 +153,15 @@ class _MyHomePageState extends State<MyHomePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const DashboardCard(
+             DashboardCard(
               title: "Favourite Driver",
-              subtitle: "Max Verstappen",
+              subtitle: widget.favoriteDriver,
             ),
+            if (widget.preset != "Minimal")
+              const DashboardCard(
+                title: "Next Race",
+                subtitle: "BritishGrand Prix",
+              ),
             const DashboardCard(
               title: "Next Race",
               subtitle: "British Grand Prix",
