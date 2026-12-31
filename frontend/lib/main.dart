@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-
 import 'widgets/dashboard_card.dart';
 import 'theme/team_colors.dart';
 import 'screens/onboarding_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'services/calendar_service.dart';
 
 void main() {
   runApp(const MyApp());
@@ -140,6 +140,12 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
+  late Future<List<dynamic>> calendar;
+  @override
+  void initState() {
+    super.initState();
+    calendar = getCalendar(DateTime.now().year);
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -162,9 +168,21 @@ class _MyHomePageState extends State<MyHomePage> {
                 title: "Next Race",
                 subtitle: "BritishGrand Prix",
               ),
-            const DashboardCard(
-              title: "Next Race",
-              subtitle: "British Grand Prix",
+            FutureBuilder<List<dynamic>>(
+              future: calendar,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(
+                    child: CircularProgressIndicator(),
+                  );
+                }
+                if (snapshot.hasError) {
+                  return Text("Calendar error: ${snapshot.error}");
+                }
+                final meetings = snapshot.data ?? [];
+
+                return Text("${meetings.length} meetings loaded");
+              },
             ),
           ],
         ),
